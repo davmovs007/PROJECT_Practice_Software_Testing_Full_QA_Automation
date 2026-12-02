@@ -1,0 +1,5 @@
+{
+  "validExistingTerms": ["Pliers", "Hammer", "Drill", "Wrench"],
+  "nonExistingTerms": ["NonExistingQuantumTool9999", "XyzUnicornSpanner123"],
+  "specialCharTerms": ["!@#$%", "   ", "<script>alert(1)</script>", "' OR '1'='1"]
+}

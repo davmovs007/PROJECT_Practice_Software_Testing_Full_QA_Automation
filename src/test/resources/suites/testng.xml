@@ -1,0 +1,19 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Practice Software Testing - Full Automation Suite" parallel="classes" thread-count="3">
+    <listeners>
+        <listener class-name="framework.listeners.TestExecutionListener"/>
+    </listeners>
+    <test name="Full API &amp; UI &amp; Specialized Suite">
+        <packages>
+            <package name="tests.api.*"/>
+            <package name="tests.ui.*"/>
+            <package name="tests.integration"/>
+            <package name="tests.e2e"/>
+            <package name="tests.responsive"/>
+            <package name="tests.accessibility"/>
+            <package name="tests.performance"/>
+            <package name="tests.security"/>
+            <package name="tests.crossbrowser"/>
+        </packages>
+    </test>
+</suite>

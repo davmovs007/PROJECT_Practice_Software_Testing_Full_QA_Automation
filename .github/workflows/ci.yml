@@ -1,0 +1,52 @@
+name: QA Automation CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'TestNG Suite XML path'
+        required: true
+        default: 'src/test/resources/suites/smoke.xml'
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Run Smoke Test Suite
+        run: |
+          SUITE="${{ github.event.inputs.suite || 'src/test/resources/suites/smoke.xml' }}"
+          mvn -B clean test -DsuiteXmlFile="$SUITE" -Dbrowser=chrome -Dheadless=true
+
+      - name: Generate Allure Report
+        if: always()
+        run: mvn -B allure:report || true
+
+      - name: Upload Allure Results & Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-and-logs
+          path: |
+            target/allure-results
+            target/allure-report
+            target/logs
+          retention-days: 14

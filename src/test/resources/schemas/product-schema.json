@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["id", "name", "price", "is_rental", "in_stock"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": ["string", "null"] },
+    "price": { "type": "number" },
+    "is_location_offer": { "type": "boolean" },
+    "is_rental": { "type": "boolean" },
+    "in_stock": { "type": "boolean" },
+    "co2_rating": { "type": ["string", "null"] },
+    "is_eco_friendly": { "type": "boolean" }
+  }
+}
