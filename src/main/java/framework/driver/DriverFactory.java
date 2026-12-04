@@ -73,12 +73,22 @@ public final class DriverFactory {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu");
         options.addArguments("--remote-allow-origins=*");
+        options.addArguments("--disable-blink-features=AutomationControlled");
+        options.setExperimentalOption("excludeSwitches", java.util.Collections.singletonList("enable-automation"));
+        options.setExperimentalOption("useAutomationExtension", false);
+
         if (headless) {
             options.addArguments("--headless=new", "--window-size=1920,1080");
+            options.addArguments("--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
         } else {
             options.addArguments("--start-maximized");
         }
-        return new ChromeDriver(options);
+
+        WebDriver driver = new ChromeDriver(options);
+        if (headless) {
+            driver.manage().window().setSize(new org.openqa.selenium.Dimension(1920, 1080));
+        }
+        return driver;
     }
 
     private static WebDriver createFirefoxDriver(boolean headless, boolean useWdm) {
