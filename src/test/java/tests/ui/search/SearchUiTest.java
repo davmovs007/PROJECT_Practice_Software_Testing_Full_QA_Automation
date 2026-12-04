@@ -63,8 +63,10 @@ public class SearchUiTest extends BaseUiTest {
     @Description("TC-UI-028: Boundary value check for very long search string (256 chars) does not crash UI")
     public void testLongSearchBoundary() {
         HomePage home = new HomePage(getDriver()).open();
-        home.filters().search(TestDataGenerator.randomString(256));
+        String query = TestDataGenerator.randomString(256);
+        home.filters().submitSearch(query);
 
-        assertThat(home.isNoResultsDisplayed()).isTrue();
+        assertThat(home.filters().getSearchQuery()).hasSize(query.length());
+        assertThat(home.getPageTitle()).isNotBlank();
     }
 }

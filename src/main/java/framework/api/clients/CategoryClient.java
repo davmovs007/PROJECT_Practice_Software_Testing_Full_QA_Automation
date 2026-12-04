@@ -6,6 +6,8 @@ import framework.constants.ApiEndpoints;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 
+import java.util.Map;
+
 import static io.restassured.RestAssured.given;
 
 /**
@@ -63,6 +65,22 @@ public class CategoryClient {
                 .queryParam("q", query)
                 .when()
                 .get(ApiEndpoints.CATEGORIES_SEARCH);
+    }
+
+    @Step("API QUERY /categories/tree")
+    public Response queryCategoriesTree(Map<String, ?> criteria) {
+        return given()
+                .spec(RequestSpecFactory.defaultSpec())
+                .body(criteria)
+                .request("QUERY", ApiEndpoints.CATEGORIES_TREE);
+    }
+
+    @Step("API QUERY /categories/search")
+    public Response querySearchCategories(String query) {
+        return given()
+                .spec(RequestSpecFactory.defaultSpec())
+                .body(Map.of("q", query))
+                .request("QUERY", ApiEndpoints.CATEGORIES_SEARCH);
     }
 
     @Step("API PUT /categories/{categoryId}")

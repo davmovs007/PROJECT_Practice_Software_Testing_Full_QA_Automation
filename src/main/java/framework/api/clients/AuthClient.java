@@ -10,6 +10,8 @@ import framework.constants.ApiEndpoints;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 
+import java.util.Map;
+
 import static io.restassured.RestAssured.given;
 
 /**
@@ -162,6 +164,22 @@ public class AuthClient {
                 .queryParam("q", query)
                 .when()
                 .get(ApiEndpoints.USERS_SEARCH);
+    }
+
+    @Step("API QUERY /users/search")
+    public Response querySearchUsers(String token, Map<String, ?> criteria) {
+        return given()
+                .spec(RequestSpecFactory.authenticatedSpec(token))
+                .body(criteria)
+                .request("QUERY", ApiEndpoints.USERS_SEARCH);
+    }
+
+    @Step("API QUERY /users/search (unauthenticated)")
+    public Response querySearchUsersUnauthenticated(String query) {
+        return given()
+                .spec(RequestSpecFactory.defaultSpec())
+                .body(Map.of("q", query))
+                .request("QUERY", ApiEndpoints.USERS_SEARCH);
     }
 
     @Step("API POST /totp/setup")

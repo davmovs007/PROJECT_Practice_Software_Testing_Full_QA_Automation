@@ -88,11 +88,10 @@ public class CartCheckoutPage extends BasePage {
     }
 
     public int getFirstItemQuantity() {
-        List<WebElement> inputs = getElements(PRODUCT_QUANTITIES);
-        if (inputs.isEmpty()) {
+        if (!isElementPresent(PRODUCT_QUANTITIES)) {
             return 0;
         }
-        return Integer.parseInt(inputs.get(0).getAttribute("value"));
+        return Integer.parseInt(getAttribute(PRODUCT_QUANTITIES, "value"));
     }
 
     @Step("Update first cart item quantity to {quantity}")
@@ -101,8 +100,8 @@ public class CartCheckoutPage extends BasePage {
         WebElement qtyInput = waitForElement(PRODUCT_QUANTITIES);
         String originalQuantity = qtyInput.getAttribute("value");
         qtyInput.clear();
-        qtyInput.sendKeys(String.valueOf(quantity), Keys.ENTER);
-        qtyInput.sendKeys(Keys.TAB);
+        qtyInput.sendKeys(String.valueOf(quantity));
+        pressKey(PRODUCT_QUANTITIES, Keys.TAB);
         if (!String.valueOf(quantity).equals(originalQuantity)) {
             wait.until(d -> String.valueOf(quantity).equals(
                             d.findElement(PRODUCT_QUANTITIES).getAttribute("value"))
@@ -125,7 +124,7 @@ public class CartCheckoutPage extends BasePage {
     }
 
     public boolean isCartEmpty() {
-        getCartProductTitles();
+        waitForPageLoad();
         return getElements(PRODUCT_TITLES).isEmpty();
     }
 
@@ -191,17 +190,17 @@ public class CartCheckoutPage extends BasePage {
         selectDropdownByValue(COUNTRY, address.getCountry());
         type(POSTAL_CODE, address.getPostalCode());
         typeAndBlur(HOUSE_NUMBER, address.getHouseNumber());
-        wait.until(d -> !d.findElement(STREET).getAttribute("value").isBlank()
-                && !d.findElement(CITY).getAttribute("value").isBlank()
-                && !d.findElement(STATE).getAttribute("value").isBlank());
+        wait.until(d -> !d.findElement(STREET).getDomProperty("value").isBlank()
+                && !d.findElement(CITY).getDomProperty("value").isBlank()
+                && !d.findElement(STATE).getDomProperty("value").isBlank());
         type(STREET, address.getStreet());
         type(CITY, address.getCity());
         type(STATE, address.getState());
         type(HOUSE_NUMBER, address.getHouseNumber());
-        wait.until(d -> address.getStreet().equals(d.findElement(STREET).getAttribute("value"))
-                && address.getCity().equals(d.findElement(CITY).getAttribute("value"))
-                && address.getState().equals(d.findElement(STATE).getAttribute("value"))
-                && address.getHouseNumber().equals(d.findElement(HOUSE_NUMBER).getAttribute("value"))
+        wait.until(d -> address.getStreet().equals(d.findElement(STREET).getDomProperty("value"))
+                && address.getCity().equals(d.findElement(CITY).getDomProperty("value"))
+                && address.getState().equals(d.findElement(STATE).getDomProperty("value"))
+                && address.getHouseNumber().equals(d.findElement(HOUSE_NUMBER).getDomProperty("value"))
                 && d.findElement(PROCEED_3).isEnabled());
         return this;
     }

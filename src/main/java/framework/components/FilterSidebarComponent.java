@@ -35,10 +35,18 @@ public class FilterSidebarComponent extends BasePage {
 
     public void search(String query) {
         String previousResults = productCardSignature();
-        type(SEARCH_INPUT, query);
-        click(SEARCH_SUBMIT);
+        submitSearch(query);
         wait.until(d -> !previousResults.equals(productCardSignature()) || isDisplayed(EMPTY_RESULTS));
         waitForNetworkIdle();
+    }
+
+    public void submitSearch(String query) {
+        type(SEARCH_INPUT, query);
+        click(SEARCH_SUBMIT);
+    }
+
+    public String getSearchQuery() {
+        return getAttribute(SEARCH_INPUT, "value");
     }
 
     public void resetSearch() {
@@ -49,8 +57,10 @@ public class FilterSidebarComponent extends BasePage {
     }
 
     public void sortBy(SortOption option) {
+        String previousResults = productCardSignature();
         selectDropdownByValue(SORT_SELECT, option.getValue());
-        wait.until(d -> option.getValue().equals(d.findElement(SORT_SELECT).getAttribute("value")));
+        wait.until(d -> option.getValue().equals(d.findElement(SORT_SELECT).getAttribute("value"))
+                && (previousResults.isEmpty() || !previousResults.equals(productCardSignature())));
         waitForNetworkIdle();
     }
 

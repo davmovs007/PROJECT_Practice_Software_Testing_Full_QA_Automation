@@ -24,6 +24,8 @@ public class ComparisonPage extends BasePage {
     @Step("Open Product Comparison page")
     public ComparisonPage open() {
         navigateTo(AppRoutes.COMPARISON);
+        wait.until(d -> d.findElements(COMPARISON_TABLE).stream().anyMatch(org.openqa.selenium.WebElement::isDisplayed)
+                || d.findElements(COMPARISON_EMPTY).stream().anyMatch(org.openqa.selenium.WebElement::isDisplayed));
         return this;
     }
 

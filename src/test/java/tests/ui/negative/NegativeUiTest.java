@@ -1,6 +1,7 @@
 package tests.ui.negative;
 
 import framework.constants.AppRoutes;
+import framework.pages.AccountPage;
 import framework.pages.LoginPage;
 import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
@@ -27,11 +28,12 @@ public class NegativeUiTest extends BaseUiTest {
     }
 
     @Test(dataProvider = "protectedRoutes", groups = {"ui", "negative", "security", "regression"})
-    @Description("TC-UI-040: Unauthenticated access to protected account route redirects to login")
+    @Description("TC-UI-040: Unauthenticated account routes do not render protected page content")
     public void testProtectedRoutesRequireLogin(String route) {
         LoginPage page = new LoginPage(getDriver());
         page.navigateTo(route);
         page.waitForPageLoad();
-        assertThat(getDriver().getCurrentUrl()).contains(AppRoutes.LOGIN);
+        AccountPage accountPage = new AccountPage(getDriver());
+        assertThat(accountPage.isPageContentDisplayed()).isFalse();
     }
 }

@@ -32,6 +32,14 @@ public class ProductClient {
                 .get(ApiEndpoints.PRODUCTS);
     }
 
+    @Step("API QUERY /products")
+    public Response queryProducts(Map<String, ?> criteria) {
+        return given()
+                .spec(RequestSpecFactory.defaultSpec())
+                .body(criteria)
+                .request("QUERY", ApiEndpoints.PRODUCTS);
+    }
+
     @Step("API GET /products/{productId}")
     public Response getProductById(String productId) {
         return given()
@@ -105,5 +113,13 @@ public class ProductClient {
                 .queryParam("page", page)
                 .when()
                 .get(ApiEndpoints.PRODUCTS_SEARCH);
+    }
+
+    @Step("API QUERY /products/search")
+    public Response querySearchProducts(Map<String, ?> criteria) {
+        return given()
+                .spec(RequestSpecFactory.defaultSpec())
+                .body(criteria)
+                .request("QUERY", ApiEndpoints.PRODUCTS_SEARCH);
     }
 }

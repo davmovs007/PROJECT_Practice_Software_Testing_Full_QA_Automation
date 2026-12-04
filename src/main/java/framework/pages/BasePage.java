@@ -89,11 +89,7 @@ public abstract class BasePage {
                 return null;
             }
             scrollElementIntoView(element);
-            try {
-                element.click();
-            } catch (Exception clickIntercepted) {
-                executeJs("arguments[0].click();", element);
-            }
+            element.click();
             return true;
         });
     }
@@ -128,11 +124,13 @@ public abstract class BasePage {
     }
 
     protected String getText(By locator) {
-        return waitForElement(locator).getText().trim();
+        return wait.until(ExpectedConditions.refreshed(
+                ExpectedConditions.visibilityOfElementLocated(locator))).getText().trim();
     }
 
     protected String getAttribute(By locator, String attribute) {
-        return waitForElement(locator).getAttribute(attribute);
+        return wait.until(ExpectedConditions.refreshed(
+                ExpectedConditions.visibilityOfElementLocated(locator))).getAttribute(attribute);
     }
 
     protected boolean isDisplayed(By locator) {

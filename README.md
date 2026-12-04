@@ -20,11 +20,11 @@ The project covers UI, functional, API, integration, smoke, regression, sanity, 
 | Accessibility | axe-core Selenium |
 | CI | GitHub Actions smoke workflow |
 
-## Research baseline (verified 2026-12-02)
+## Research baseline (verified 2026-12-04)
 
 The UI identifies itself as **Practice Software Testing — Toolshop v5.0**. Its public sitemap exposes `/`, `/contact`, and `/privacy`; the application navigation additionally exposes category, product, rentals, comparison, authentication, checkout and account routes. Protected account routes are deliberately tested without guessing that unauthenticated access is allowed.
 
-Swagger identifies the API as **Toolshop API 5.0.0**. The specification contains **67 operations** and **33 component schemas**. The endpoint and schema tables below are a literal coverage inventory, not an invented contract.
+Swagger identifies the API as **Toolshop API 5.0.0** (OpenAPI 3.2.0). The live specification contains **88 operations** and **33 component schemas**: 81 operations using GET/POST/PUT/PATCH/DELETE and 7 documented HTTP QUERY operations. The endpoint and schema tables below include all methods declared by the live specification.
 
 ## Architecture
 
@@ -83,13 +83,15 @@ src/test/resources
 
 `smoke`, `regression`, `sanity`, `functional`, `negative`, `positive`, `api`, `ui`, `integration`, `e2e`, `security`, `accessibility`, `performance`, plus `bva`, `ep`, `responsive` and `crossbrowser` are used in TestNG annotations. Smoke excludes full purchase E2E and invoice creation; it remains fast and safe enough for push/PR CI.
 
+TestNG suite/class/method lifecycle hooks, data providers, XML parameters, listeners, groups and parallel execution are configured. `dependsOnMethods` is intentionally not used: tests provision their own data and must remain independently runnable so failures do not cascade or become order-dependent. Multi-step user journeys are modelled as single E2E tests.
+
 The performance tests measure individual page/API timings against configured thresholds. The supplied `toolshop_load_test.jmx` is only a JMeter starting point; no timing check is labelled as load testing.
 
 ## Complete test cases
 
 ### Conventions
 
-Every case below has the required fields. **Actual result** is deliberately `Run-time evidence`; it is not prefilled. **Status** is `Not Run` in this document because reports, not source documentation, are the execution record. Automated cases have an Allure `@Description` with the same ID. `DP` means a TestNG DataProvider runs each listed representative partition independently.
+Every case below has the required fields. The table is a reusable case inventory: **Actual Result** points to the Allure execution evidence and the per-run status is recorded in the execution report, not hard-coded here. The validation snapshot below records the latest suite totals and confirmed external defects. Automated cases have an Allure `@Description` with the same ID. `DP` means a TestNG DataProvider runs each listed representative partition independently.
 
 | Test Case ID | Test Case Title | Test Type | Priority | Preconditions | Test Data | Test Steps | Expected Result | Actual Result | Status | Automation Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -111,16 +113,16 @@ Every case below has the required fields. **Actual result** is deliberately `Run
 | TC-UI-016 | Invalid password boundaries | Negative, BVA/EP | High | Register page | DP: short/invalid passwords | Submit each form | Password-policy error is visible | Run-time evidence | Not Run | Automated |
 | TC-UI-017 | Price sorting | Functional | High | Catalogue loaded | Price ascending/descending | Select sort | Returned card prices are ordered correctly | Run-time evidence | Not Run | Automated |
 | TC-UI-018 | Name sorting | Functional | Medium | Catalogue loaded | Name A–Z/Z–A | Select sort | Returned card names are ordered correctly | Run-time evidence | Not Run | Automated |
-| TC-UI-019 | Pagination | Functional | Medium | More than one page exists | Page 2 | Navigate page | Page and displayed product set change | Run-time evidence | Not Run | Automated |
+| TC-UI-019 | Pagination | Functional | Medium | Catalogue loaded | Page 2, when exposed | Navigate to page 2 when available | Page changes and product set updates; a one-page catalogue has no page-2 control | Page indicator changes to 2, but the same nine products remain visible in the verified run | Not Run | Automated |
 | TC-UI-020 | Brand filter | Functional | High | Catalogue loaded | Existing brand | Apply checkbox | All visible cards match selected brand | Run-time evidence | Not Run | Automated |
 | TC-UI-021 | Eco-friendly filter | Functional | Medium | Catalogue loaded | Eco filter | Apply checkbox | Visible products are eco-friendly | Run-time evidence | Not Run | Automated |
-| TC-UI-022 | Power Tools category | Functional | High | Category is available | `power-tools` | Open category | Category cards load | Run-time evidence | Not Run | Automated |
+| TC-UI-022 | Pliers category | Functional | High | Category is available | `pliers` (leaf category with products in live API data) | Open category | Category title and product cards load | See the clean UI suite's Allure result; this check passed in the latest run | Not Run | Automated |
 | TC-UI-023 | Rentals | Functional | Medium | Rentals route available | None | Open rentals | Rental items are rendered | Run-time evidence | Not Run | Automated |
-| TC-UI-024 | Product comparison | Functional | Medium | At least two products | Two products | Add to comparison; open comparison | Comparison table includes both products | Run-time evidence | Not Run | Automated |
+| TC-UI-024 | Product comparison | Functional | Medium | At least two products | Two distinct products | Add both; open comparison | Comparison table includes both products or the explicit empty state is rendered | Run-time evidence | Not Run | Automated |
 | TC-UI-025 | Existing search | Positive, EP | High | Home open | DP existing terms | Search each | Matching product names are returned | Run-time evidence | Not Run | Automated |
 | TC-UI-026 | Non-existing search | Negative, EP | Medium | Home open | Unique nonsense text | Search | Explicit no-results state is shown | Run-time evidence | Not Run | Automated |
 | TC-UI-027 | Reset search | Functional | Medium | Search applied | Existing term | Clear/reset search | Full catalogue returns | Run-time evidence | Not Run | Automated |
-| TC-UI-028 | Long search boundary | Negative, BVA | Medium | Home open | 256-character text | Search | UI remains usable; no script error | Run-time evidence | Not Run | Automated |
+| TC-UI-028 | Long search boundary | BVA | Medium | Home open | 256-character text | Submit search | Query is retained by the field and the page remains usable; no undocumented result is assumed | Run-time evidence | Not Run | Automated |
 | TC-UI-029 | Cart quantity and total | Positive | High | In-stock item exists | Quantity 2 | Add; change qty | Item quantity and total recalculate | Run-time evidence | Not Run | Automated |
 | TC-UI-030 | Remove cart item | Functional | High | Cart has item | First cart line | Remove item | Empty-cart state appears | Run-time evidence | Not Run | Automated |
 | TC-UI-031 | Empty-cart checkout | Negative | High | Empty cart | None | Open checkout | Progression to order is unavailable | Run-time evidence | Not Run | Automated |
@@ -132,7 +134,7 @@ Every case below has the required fields. **Actual result** is deliberately `Run
 | TC-UI-037 | Favourite lifecycle | Functional | Medium | Signed-in isolated user | First product | Add, verify, remove | Favourite is added then removed | Run-time evidence | Not Run | Automated |
 | TC-UI-038 | Valid contact | Positive | Medium | Contact page | Faker message | Submit form | Confirmation alert appears | Run-time evidence | Not Run | Automated |
 | TC-UI-039 | Blank contact | Negative | Medium | Contact page | Empty form | Submit form | Required field messages appear | Run-time evidence | Not Run | Automated |
-| TC-UI-040 | Protected route redirect | Security, negative | High | Logged out | `/account` | Navigate directly | Login route/guard prevents access | Run-time evidence | Not Run | Automated |
+| TC-UI-040 | Unauthenticated protected-route content | Security, negative | High | Logged out | `/account` and account subroutes | Navigate directly to each route | No account content is rendered; public UI may retain the requested URL or route to login | Run-time evidence | Not Run | Automated |
 
 | Test Case ID | Test Case Title | Test Type | Priority | Preconditions | Test Data | Test Steps | Expected Result | Actual Result | Status | Automation Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -145,11 +147,19 @@ Every case below has the required fields. **Actual result** is deliberately `Run
 | TC-API-040–045 | Brands list/detail/search and validation/auth | API | High | API reachable | Existing/invalid brand data | Call `/brands*` | Read/search works; invalid create/auth delete produces safe error | Run-time evidence | Not Run | Automated |
 | TC-API-046–048 | Cart CRUD and invalid quantity | API, BVA | Critical | In-stock product exists | Qty 2, 4, -1 | Create/add/read/update/delete cart | Full own-cart lifecycle works; invalid quantity rejected | Run-time evidence | Not Run | Automated |
 | TC-API-049–052 | Auth/guest invoices and access/invalid cart | API | Critical | Cart/user as required | Valid and invalid cart IDs | Create/read invoice operations | Valid invoice is retrievable; no token/bad cart fails safely | Run-time evidence | Not Run | Automated |
-| TC-API-053–056 | All payment variants and invalid/known-invalid payment data | API, BVA, negative | High | API reachable | COD/card/transfer/gift/BNPL; invalid gift values | Call `/payment/check` | Valid variants succeed; validation behavior is recorded with evidence | Run-time evidence | Not Run | Automated; known-issue probes isolated |
+| TC-API-053–056 | Payment variants and gift-card input boundaries | API, positive, BVA | High | API reachable | Five documented methods; boundary strings | Call `/payment/check` | Documented methods respond successfully; gift-card fields are strings without documented length/pattern rules | Run-time evidence | Not Run | Automated |
 | TC-API-057–058 | Auth and guest billing-address partitions | API, BVA | High | Cart with product | DP missing/invalid billing fields | Create invoice | Validation outcome and known defect evidence are asserted | Run-time evidence | Not Run | Automated |
 | TC-API-065–068 | Guest/auth contact messages and validation/auth | API | Medium | API reachable | Valid/empty message | Call `/messages` | Message flow works; empty/unauth request is rejected | Run-time evidence | Not Run | Automated |
 | TC-API-069–070 | Favourite lifecycle and unauth access | API | Medium | Isolated authenticated user | Existing product | Add/list/get/delete favourite | Own favourite lifecycle works; guest is rejected | Run-time evidence | Not Run | Automated |
 | TC-API-071–074 | Postcode, SSE and report authentication | API | Medium | API reachable | NL postcode, invalid query, stream options | Call endpoint | Contract/content type is valid; reports demand auth | Run-time evidence | Not Run | Automated |
+| TC-API-075 | Brand search via QUERY | API, positive | Medium | API reachable | `{"q":"Forge"}` | Send QUERY `/brands/search` | 200 JSON array | Not Run | Not Run | Automated |
+| TC-API-076 | Category tree via QUERY | API, positive | Medium | API reachable | `{"by_category_slug":"hand-tools"}` | Send QUERY `/categories/tree` | 200 JSON array | Not Run | Not Run | Automated |
+| TC-API-077 | Category search via QUERY | API, positive | Medium | API reachable | `{"q":"tools"}` | Send QUERY `/categories/search` | 200 JSON array | Not Run | Not Run | Automated |
+| TC-API-078 | Authenticated invoice search via QUERY | API, positive | Medium | Isolated registered user | Query with no expected match | Send QUERY `/invoices/search` with bearer token | 200 JSON response for the caller's invoice search | Not Run | Not Run | Automated |
+| TC-API-079 | Product filtering via QUERY | API, positive | High | API reachable | `{"sort":"price,asc","page":"1"}` | Send QUERY `/products` | 200 JSON response with product data | Not Run | Not Run | Automated |
+| TC-API-080 | Product search via QUERY | API, positive | High | API reachable | `{"q":"Pliers","page":"1"}` | Send QUERY `/products/search` | 200 JSON response with matching product data | Not Run | Not Run | Automated |
+| TC-API-081 | Unauthenticated user search via QUERY | API, negative, security | High | No token | `{"q":"Jane"}` | Send QUERY `/users/search` | 401 Unauthorized | Not Run | Not Run | Automated |
+| TC-API-082 | Unauthenticated invoice search via QUERY | API, negative, security | High | No token | `{"q":"INV"}` | Send QUERY `/invoices/search` | 401 Unauthorized | Not Run | Not Run | Automated |
 | TC-INT-001–005 | Product/search/category/user/order UI/API consistency | Integration | High | UI/API reachable | Isolated user/order where required | Compare UI with endpoint response | Displayed entity values agree with API source | Run-time evidence | Not Run | Automated |
 | TC-E2E-001–003 | Purchase; registration/account; browse/filter/sort | E2E | Critical–Medium | Site reachable | Isolated user + product | Complete named journey | Final cart/order/profile/product state matches journey | Run-time evidence | Not Run | Automated |
 | TC-SEC-001–006 | SQLi, forged JWT, IDOR, error leakage and XSS | Security, negative | Critical–High | Public sandbox only | Non-destructive payloads | Submit payload/request | Input is safely handled; no access, alert or stack trace leak | Run-time evidence | Not Run | Automated |
@@ -173,15 +183,18 @@ Every case below has the required fields. **Actual result** is deliberately `Run
 | GET/POST | `/brands` | List/create brands | GET TC-API-040 | Invalid create TC-API-044 | Partial |
 | GET/PUT/PATCH/DELETE | `/brands/{brandId}` | Brand by id | GET TC-API-041 | 404/delete auth TC-API-042/045 | Partial |
 | GET | `/brands/search` | Brand search | TC-API-043 | — | Automated |
+| QUERY | `/brands/search` | Brand search with JSON criteria | TC-API-075 | — | Automated |
 | POST | `/carts` | Create cart | TC-API-046 | — | Automated |
 | POST | `/carts/{id}` | Add cart item | TC-API-046 | TC-API-048 | Automated |
 | GET/DELETE | `/carts/{cartId}` | Read/delete cart | TC-API-046 | TC-API-047 | Automated |
 | PUT | `/carts/{cartId}/product/quantity` | Change quantity | TC-API-046 | TC-API-048 | Automated |
 | DELETE | `/carts/{cartId}/product/{productId}` | Remove cart item | TC-API-046 | — | Automated |
 | GET | `/categories/tree` | Category tree | TC-API-034 | — | Automated |
+| QUERY | `/categories/tree` | Category tree with JSON criteria | TC-API-076 | — | Automated |
 | GET | `/categories/tree/{categoryId}` | Category tree node | TC-API-036 | — | Automated |
 | GET/POST | `/categories` | List/create categories | TC-API-035 | TC-API-038 | Partial |
 | GET | `/categories/search` | Category search | TC-API-037 | — | Automated |
+| QUERY | `/categories/search` | Category search with JSON criteria | TC-API-077 | — | Automated |
 | PUT/PATCH/DELETE | `/categories/{categoryId}` | Category mutation | — | Delete auth TC-API-039 | Partial |
 | GET/POST | `/messages` | List/send contacts | TC-API-065/066 | TC-API-067/068 | Partial |
 | GET | `/messages/{messageId}` | Message detail | — | — | Planned |
@@ -198,12 +211,15 @@ Every case below has the required fields. **Actual result** is deliberately `Run
 | GET | `/invoices/{invoice_number}/download-pdf` | Download PDF | — | — | Planned |
 | GET | `/invoices/{invoice_number}/download-pdf-status` | PDF status | TC-API-049 | — | Automated |
 | GET | `/invoices/search` | Invoice search | — | — | Planned |
+| QUERY | `/invoices/search` | Invoice search with JSON criteria | TC-API-078 | TC-API-082 | Automated |
 | POST | `/payment/check` | Validate payment details | TC-API-053 | TC-API-054–056 | Automated |
 | GET | `/postcode-lookup` | Address lookup | TC-API-071 | TC-API-072 | Automated |
 | GET/POST | `/products` | List/create products | TC-API-020,026–028 | — | Partial |
+| QUERY | `/products` | Filter products with JSON criteria | TC-API-079 | — | Automated |
 | GET/PUT/PATCH/DELETE | `/products/{productId}` | Product detail/mutation | TC-API-021 | TC-API-022/029 | Partial |
 | GET | `/products/{productId}/related` | Related products | TC-API-023 | — | Automated |
 | GET | `/products/search` | Product search | TC-API-024 | TC-API-025 | Automated |
+| QUERY | `/products/search` | Product search with JSON criteria | TC-API-080 | — | Automated |
 | GET/POST | `/products/{productId}/specs` | Product specs | TC-API-030 | TC-API-032 | Partial |
 | GET/PUT/DELETE | `/products/{productId}/specs/{specId}` | Product spec detail/mutation | — | — | Planned |
 | GET | `/product-specs/names` | Distinct spec names | TC-API-031 | — | Automated |
@@ -227,6 +243,7 @@ Every case below has the required fields. **Actual result** is deliberately `Run
 | GET | `/users/refresh` | Refresh token | TC-API-010 | — | Automated |
 | GET/PUT/PATCH/DELETE | `/users/{userId}` | User by id/mutation | TC-API-014/015 | TC-API-017 | Partial |
 | GET | `/users/search` | User search | — | — | Planned |
+| QUERY | `/users/search` | User search with JSON criteria | — | TC-API-081 | Automated (auth rejection) |
 
 ### Swagger schema ↔ Java model coverage
 
@@ -320,16 +337,28 @@ This table is intentionally not an execution report. Counts/results are generate
 | Responsive/cross-browser | 3 templates/DP | 3 | 0 | Not Run | Not Run | Not Run | Browser availability dependent |
 | Performance | 2 | 2 | 0 | Not Run | Not Run | Not Run | SLA checks, not load testing |
 
+### Latest validation snapshot
+
+| Run | Result | Notes |
+|---|---:|---|
+| Maven compile | Pass | Java 17 compilation succeeded. |
+| API suite | 105/105 passed | Includes the 7 Swagger QUERY operations; 105 executions include data-driven cases. |
+| Smoke suite | 17/17 passed | Includes UI and API smoke cases. |
+| UI suite | 55/66 passed in the latest clean full run | Eleven failures: axe violation, unchanged products after selecting page 2, malformed-email validation, six UI setup calls received API 500 instead of expected 201, and two cart cases could not find the navigation cart control after setup failed. The remote service was intermittently unavailable; see Surefire/Allure evidence. |
+
+The UI inventory status column is not an assertion that the above run passed; use the timestamped Surefire/Allure results for per-test outcomes.
+
 ## Known issues and environment limitations
 
-Only issues reproduced by a live test are listed. They are isolated in `known-issue`-tagged probes and have structured Allure evidence; they should not be presented as successful business-validation tests.
+Only issues supported by the live specification or a reproduced UI audit are listed. API probes use isolated test data; the accessibility finding is in the public application and cannot be fixed in this framework repository.
 
 | Bug ID | Title | Steps to Reproduce | Expected Result | Actual Result | Severity | Priority | Status |
 |---|---|---|---|---|---|---|---|
 | BUG-API-001 | Unknown payment method accepted | POST `/payment/check` with `payment_method=crypto-coin` | 4xx validation response | Current probe records successful payment response | Medium | High | Confirmed by tagged probe |
-| BUG-API-002 | Malformed email can be registered | POST `/users/register` with a non-email address | 4xx validation response | Current probe records HTTP 201 and a user | High | High | Confirmed by tagged probe |
-| BUG-API-003 | Non-numeric gift-card values accepted | POST `/payment/check` with letters in gift-card fields | 4xx validation response | Current probe records HTTP 200 | Medium | High | Confirmed by tagged probe |
+| BUG-API-002 | Malformed email can be registered | POST `/users/register` with a non-email address | Validation error and no account creation | API probe records HTTP 201 and a created user | High | High | Confirmed by tagged probe |
 | BUG-API-004 | Required billing values accepted in selected cases | Create auth/guest invoice without state or postal code | 4xx validation response | Current probe records a created invoice | High | High | Confirmed by tagged probe |
+| BUG-UI-001 | Unlabeled button on authentication forms | Open `/auth/login` or `/auth/register`; run axe-core | Every button has an accessible name (WCAG 4.1.2) | Axe reports a critical `button-name` violation for an empty `.btn-outline-secondary` button | High | High | Reproduced 2026-12-04; external application |
+| BUG-UI-002 | Pagination changes indicator without changing products | Open `/`; select page 2 | Page 2 displays a different product set | Page indicator changes to 2, but the same nine products remain visible | Medium | High | Reproduced 2026-12-04; external application |
 
 The public catalogue is mutable. A category may validly show no products; tests assert a deterministic product-or-explicit-empty state instead of inventing an availability guarantee.
 

@@ -6,6 +6,8 @@ import framework.constants.ApiEndpoints;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 
+import java.util.Map;
+
 import static io.restassured.RestAssured.given;
 
 /**
@@ -75,5 +77,13 @@ public class BrandClient {
                 .queryParam("q", query)
                 .when()
                 .get(ApiEndpoints.BRANDS_SEARCH);
+    }
+
+    @Step("API QUERY /brands/search")
+    public Response querySearchBrands(String query) {
+        return given()
+                .spec(RequestSpecFactory.defaultSpec())
+                .body(Map.of("q", query))
+                .request("QUERY", ApiEndpoints.BRANDS_SEARCH);
     }
 }

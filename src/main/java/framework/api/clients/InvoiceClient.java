@@ -8,6 +8,8 @@ import framework.constants.ApiEndpoints;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 
+import java.util.Map;
+
 import static io.restassured.RestAssured.given;
 
 /**
@@ -114,5 +116,21 @@ public class InvoiceClient {
                 .queryParam("q", query)
                 .when()
                 .get(ApiEndpoints.INVOICES_SEARCH);
+    }
+
+    @Step("API QUERY /invoices/search")
+    public Response querySearchInvoices(String token, String query, int page) {
+        return given()
+                .spec(RequestSpecFactory.authenticatedSpec(token))
+                .body(Map.of("q", query, "page", Integer.toString(page)))
+                .request("QUERY", ApiEndpoints.INVOICES_SEARCH);
+    }
+
+    @Step("API QUERY /invoices/search (unauthenticated)")
+    public Response querySearchInvoicesUnauthenticated(String query) {
+        return given()
+                .spec(RequestSpecFactory.defaultSpec())
+                .body(Map.of("q", query))
+                .request("QUERY", ApiEndpoints.INVOICES_SEARCH);
     }
 }

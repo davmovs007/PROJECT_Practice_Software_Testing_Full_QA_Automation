@@ -35,7 +35,7 @@ public class ForgotPasswordPage extends BasePage {
     }
 
     public boolean isSuccessAlertDisplayed() {
-        return isDisplayed(SUCCESS_ALERT);
+        return waitForDisplayed(SUCCESS_ALERT);
     }
 
     public boolean isEmailErrorDisplayed() {

@@ -38,6 +38,10 @@ public class AccountPage extends BasePage {
         return getText(PAGE_TITLE);
     }
 
+    public boolean isPageContentDisplayed() {
+        return isDisplayed(PAGE_TITLE);
+    }
+
     public FavoritesPage openFavorites() {
         click(NAV_FAVORITES);
         waitForUrlContains(AppRoutes.ACCOUNT_FAVORITES);

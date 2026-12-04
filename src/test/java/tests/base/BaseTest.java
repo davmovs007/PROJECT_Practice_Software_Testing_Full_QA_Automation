@@ -3,6 +3,7 @@ package tests.base;
 import framework.config.FrameworkConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeSuite;
 
@@ -20,6 +21,11 @@ public abstract class BaseTest {
                 FrameworkConfig.getApiBaseUrl(),
                 FrameworkConfig.getBrowser(),
                 FrameworkConfig.isHeadless());
+    }
+
+    @AfterClass(alwaysRun = true)
+    public void afterClassTeardown() {
+        log.info("Completed test class: {}", getClass().getSimpleName());
     }
 
     @AfterSuite(alwaysRun = true)

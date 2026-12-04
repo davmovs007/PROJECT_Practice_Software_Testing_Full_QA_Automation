@@ -46,7 +46,8 @@ public class CatalogAndProductUiTest extends BaseUiTest {
         home.filters().sortBy(SortOption.NAME_DESC);
         List<String> descNames = home.getProductNames();
         assertThat(descNames).isNotEmpty();
-        assertThat(descNames.get(0)).isNotEqualTo(ascNames.get(0));
+        assertThat(ascNames).isSortedAccordingTo(String.CASE_INSENSITIVE_ORDER);
+        assertThat(descNames).isSortedAccordingTo(String.CASE_INSENSITIVE_ORDER.reversed());
     }
 
     @Test(groups = {"ui", "regression", "functional", "positive"})
@@ -81,10 +82,10 @@ public class CatalogAndProductUiTest extends BaseUiTest {
     }
 
     @Test(groups = {"ui", "regression", "functional", "positive"})
-    @Description("TC-UI-022: Category page loads products for Power Tools")
+    @Description("TC-UI-022: Category page loads products for Pliers")
     public void testCategoryNavigation() {
-        CategoryPage categoryPage = new CategoryPage(getDriver()).open("power-tools");
-        assertThat(categoryPage.getPageTitleText()).containsIgnoringCase("Power Tools");
+        CategoryPage categoryPage = new CategoryPage(getDriver()).open("pliers");
+        assertThat(categoryPage.getPageTitleText()).containsIgnoringCase("Pliers");
         assertThat(categoryPage.getProductCards()).isNotEmpty();
     }
 

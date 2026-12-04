@@ -13,8 +13,8 @@ import java.util.List;
 public class PaginationComponent extends BasePage {
 
     private static final By PAGINATION_CONTAINER = By.cssSelector("app-pagination ul.pagination");
-    private static final By ACTIVE_PAGE = By.cssSelector("app-pagination li.page-item.active a");
-    private static final By PAGE_LINKS = By.cssSelector("app-pagination li.page-item a.page-link");
+    private static final By ACTIVE_PAGE = By.cssSelector("app-pagination li.page-item.active button.page-link");
+    private static final By PAGE_LINKS = By.cssSelector("app-pagination button.page-link[aria-label^='Page-']");
     private static final By NEXT_BUTTON = By.cssSelector("app-pagination a[aria-label='Next']");
     private static final By PREV_BUTTON = By.cssSelector("app-pagination a[aria-label='Previous']");
 
@@ -34,7 +34,7 @@ public class PaginationComponent extends BasePage {
     public void goToPage(int pageNumber) {
         List<WebElement> links = getElements(PAGE_LINKS);
         for (WebElement link : links) {
-            if (link.getText().trim().equals(String.valueOf(pageNumber))) {
+            if (link.getAttribute("aria-label").equals("Page-" + pageNumber)) {
                 scrollElementIntoView(link);
                 link.click();
                 waitForNetworkIdle();

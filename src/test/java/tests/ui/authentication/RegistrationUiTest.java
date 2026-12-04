@@ -64,8 +64,8 @@ public class RegistrationUiTest extends BaseUiTest {
         return new Object[][]{
                 {"plainaddress"},
                 {"@missinguser.com"},
-                {"user@.com"},
-                {"user@domain"},
+                {"user@domain..com"},
+                {"user@"},
                 {"user name@example.com"}
         };
     }
