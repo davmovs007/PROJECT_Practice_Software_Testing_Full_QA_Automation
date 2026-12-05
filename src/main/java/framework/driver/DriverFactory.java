@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -74,13 +75,12 @@ public final class DriverFactory {
         options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu");
         options.addArguments("--remote-allow-origins=*");
         options.addArguments("--disable-blink-features=AutomationControlled");
-        options.setExperimentalOption("excludeSwitches", java.util.Collections.singletonList("enable-automation"));
+        options.setExperimentalOption("excludeSwitches", Collections.singletonList("enable-automation"));
         options.setExperimentalOption("useAutomationExtension", false);
         options.addArguments("--window-size=1920,1080");
 
         if (headless) {
-            options.addArguments("--headless=new", "--window-size=1920,1080");
-            options.addArguments("--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
+            options.addArguments("--headless=new");
         } else {
             options.addArguments("--start-maximized");
         }
