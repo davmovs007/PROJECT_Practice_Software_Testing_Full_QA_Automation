@@ -4,7 +4,10 @@ import framework.constants.AppRoutes;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.testng.SkipException;
+
+import java.util.List;
 
 /**
  * Page Object for Login page ({@code /auth/login}).
@@ -19,7 +22,11 @@ public class LoginPage extends BasePage {
     private static final By PASSWORD_ERROR = By.cssSelector("[data-test='password-error']");
     private static final By REGISTER_LINK = By.cssSelector("[data-test='register-link']");
     private static final By FORGOT_PASSWORD_LINK = By.cssSelector("[data-test='forgot-password-link']");
-    private static final By CLOUDFLARE_CHALLENGE = By.cssSelector("input[name='cf-turnstile-response'], #challenge-error-text");
+
+    private static final By ACCOUNT_READY = By.cssSelector("[data-test='page-title'], [data-test='nav-menu']");
+    private static final By CLOUDFLARE_CHALLENGE = By.cssSelector(
+            "input[name='cf-turnstile-response'], [id^='cf-chl-widget'], #challenge-error-text"
+    );
 
     public LoginPage(WebDriver driver) {
         super(driver);
@@ -55,12 +62,22 @@ public class LoginPage extends BasePage {
             throw new AssertionError("Login failed with error: " + getLoginError());
         }
 
-        if (!driver.findElements(CLOUDFLARE_CHALLENGE).isEmpty()
-                && driver.getPageSource().contains("Performing security verification")) {
+        String outcome = wait.until(d -> {
+            List<WebElement> accountElements = d.findElements(ACCOUNT_READY);
+            if (!accountElements.isEmpty() && accountElements.get(0).isDisplayed()) {
+                return "ACCOUNT_LOADED";
+            }
+            if (!d.findElements(CLOUDFLARE_CHALLENGE).isEmpty()
+                    || d.getPageSource().contains("Performing security verification")) {
+                return "CLOUDFLARE_BLOCKED";
+            }
+            return null;
+        });
+
+        if ("CLOUDFLARE_BLOCKED".equals(outcome)) {
             throw new SkipException("Cloudflare Turnstile challenge triggered on /account in CI environment");
         }
 
-        waitForElement(By.cssSelector("[data-test='page-title'], [data-test='nav-menu']"));
         return new AccountPage(driver);
     }
 
