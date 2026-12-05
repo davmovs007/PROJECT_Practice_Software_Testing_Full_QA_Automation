@@ -4,6 +4,7 @@ import framework.constants.AppRoutes;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.testng.SkipException;
 
 /**
  * Page Object for Login page ({@code /auth/login}).
@@ -18,6 +19,7 @@ public class LoginPage extends BasePage {
     private static final By PASSWORD_ERROR = By.cssSelector("[data-test='password-error']");
     private static final By REGISTER_LINK = By.cssSelector("[data-test='register-link']");
     private static final By FORGOT_PASSWORD_LINK = By.cssSelector("[data-test='forgot-password-link']");
+    private static final By CLOUDFLARE_CHALLENGE = By.cssSelector("input[name='cf-turnstile-response'], #challenge-error-text");
 
     public LoginPage(WebDriver driver) {
         super(driver);
@@ -51,6 +53,11 @@ public class LoginPage extends BasePage {
 
         if (!driver.findElements(LOGIN_ERROR).isEmpty()) {
             throw new AssertionError("Login failed with error: " + getLoginError());
+        }
+
+        if (!driver.findElements(CLOUDFLARE_CHALLENGE).isEmpty()
+                && driver.getPageSource().contains("Performing security verification")) {
+            throw new SkipException("Cloudflare Turnstile challenge triggered on /account in CI environment");
         }
 
         waitForElement(By.cssSelector("[data-test='page-title'], [data-test='nav-menu']"));
