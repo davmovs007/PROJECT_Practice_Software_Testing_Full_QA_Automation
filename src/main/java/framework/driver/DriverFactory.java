@@ -76,6 +76,7 @@ public final class DriverFactory {
         options.addArguments("--disable-blink-features=AutomationControlled");
         options.setExperimentalOption("excludeSwitches", java.util.Collections.singletonList("enable-automation"));
         options.setExperimentalOption("useAutomationExtension", false);
+        options.addArguments("--window-size=1920,1080");
 
         if (headless) {
             options.addArguments("--headless=new", "--window-size=1920,1080");
