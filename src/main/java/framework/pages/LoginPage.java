@@ -53,7 +53,6 @@ public class LoginPage extends BasePage {
             throw new AssertionError("Login failed with error: " + getLoginError());
         }
 
-        wait.until(d -> d.findElements(By.cssSelector("input[name='cf-turnstile-response']")).isEmpty());
         waitForElement(By.cssSelector("[data-test='page-title'], [data-test='nav-menu']"));
         return new AccountPage(driver);
     }
