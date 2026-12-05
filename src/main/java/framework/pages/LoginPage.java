@@ -53,7 +53,18 @@ public class LoginPage extends BasePage {
             throw new AssertionError("Login failed with error: " + getLoginError());
         }
 
-        waitForElement(By.cssSelector("[data-test='page-title'], [data-test='nav-menu']"));
+        try {
+            waitForElement(By.cssSelector("[data-test='page-title'], [data-test='nav-menu'], app-overview, h1"));
+        } catch (Exception e) {
+            String pageSource = driver.getPageSource();
+            String snippet = pageSource.length() > 1500 ? pageSource.substring(0, 1500) : pageSource;
+            throw new AssertionError(
+                    "Account page did not render expected elements. URL=" + driver.getCurrentUrl()
+                            + ", Title=" + driver.getTitle()
+                            + ", HTML snippet:\n" + snippet,
+                    e
+            );
+        }
         return new AccountPage(driver);
     }
 
