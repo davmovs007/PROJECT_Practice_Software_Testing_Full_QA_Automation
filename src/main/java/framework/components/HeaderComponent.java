@@ -19,7 +19,7 @@ public class HeaderComponent extends BasePage {
     private static final By NAV_RENTALS = By.cssSelector("[data-test='nav-rentals']");
     private static final By NAV_CONTACT = By.cssSelector("[data-test='nav-contact']");
     private static final By NAV_SIGN_IN = By.cssSelector("[data-test='nav-sign-in']");
-    private static final By NAV_MENU = By.cssSelector("[data-test='nav-menu']");
+    private static final By NAV_MENU = By.cssSelector("[data-test='nav-menu'], a#menu, nav a.dropdown-toggle");
     private static final By NAV_MY_ACCOUNT = By.cssSelector("[data-test='nav-my-account']");
     private static final By NAV_MY_FAVORITES = By.cssSelector("[data-test='nav-my-favorites']");
     private static final By NAV_MY_INVOICES = By.cssSelector("[data-test='nav-my-invoices']");
@@ -110,7 +110,15 @@ public class HeaderComponent extends BasePage {
     }
 
     public boolean isUserMenuVisible() {
-        return waitForDisplayed(NAV_MENU);
+        boolean visible = waitForDisplayed(NAV_MENU);
+        if (!visible) {
+            String navHtml = driver.findElements(By.tagName("nav")).stream()
+                    .findFirst()
+                    .map(el -> el.getAttribute("outerHTML"))
+                    .orElse("no <nav> found");
+            throw new AssertionError("User menu not visible. Actual <nav> HTML:\n" + navHtml);
+        }
+        return true;
     }
 
     public String getLoggedInUserName() {
