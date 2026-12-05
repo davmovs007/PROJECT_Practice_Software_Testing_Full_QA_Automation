@@ -112,11 +112,15 @@ public class HeaderComponent extends BasePage {
     public boolean isUserMenuVisible() {
         boolean visible = waitForDisplayed(NAV_MENU);
         if (!visible) {
-            String navHtml = driver.findElements(By.tagName("nav")).stream()
+            String currentUrl = driver.getCurrentUrl();
+            String bodyHtml = driver.findElements(By.tagName("body")).stream()
                     .findFirst()
-                    .map(el -> el.getAttribute("outerHTML"))
-                    .orElse("no <nav> found");
-            throw new AssertionError("User menu not visible. Actual <nav> HTML:\n" + navHtml);
+                    .map(el -> el.getAttribute("innerHTML"))
+                    .orElse("no <body> found");
+            if (bodyHtml.length() > 1500) {
+                bodyHtml = bodyHtml.substring(0, 1500);
+            }
+            throw new AssertionError("User menu not visible. URL=" + currentUrl + "\nBody HTML:\n" + bodyHtml);
         }
         return true;
     }
