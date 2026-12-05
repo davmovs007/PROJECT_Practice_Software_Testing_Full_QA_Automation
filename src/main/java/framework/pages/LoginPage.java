@@ -4,7 +4,6 @@ import framework.constants.AppRoutes;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 
 /**
  * Page Object for Login page ({@code /auth/login}).
@@ -44,11 +43,17 @@ public class LoginPage extends BasePage {
         return this;
     }
 
+    @Step("Login with email: {email} and expect redirect to Account page")
     public AccountPage loginExpectSuccess(String email, String password) {
         login(email, password);
-        waitForUrlContains(AppRoutes.ACCOUNT);
-        wait.until(d -> d.findElements(By.cssSelector("[data-test='nav-menu']")).stream()
-                .anyMatch(WebElement::isDisplayed));
+        wait.until(d -> d.getCurrentUrl().contains(AppRoutes.ACCOUNT)
+                || !d.findElements(LOGIN_ERROR).isEmpty());
+
+        if (!driver.findElements(LOGIN_ERROR).isEmpty()) {
+            throw new AssertionError("Login failed with error: " + getLoginError());
+        }
+
+        waitForElement(By.cssSelector("[data-test='page-title'], [data-test='nav-menu']"));
         return new AccountPage(driver);
     }
 
