@@ -7,9 +7,14 @@ import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import org.openqa.selenium.Alert;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoAlertPresentException;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.Test;
 import tests.base.BaseUiTest;
+
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class SecurityUiTest extends BaseUiTest {
 
     @Test(groups = {"security", "ui", "negative", "regression"})
-    @Description("TC-SEC-006: XSS payload in UI search does not trigger JavaScript alert execution and protected route redirects")
+    @Description("TC-SEC-006: XSS payload in UI search does not trigger JavaScript alert execution")
     public void testXssInUiSearchDoesNotExecute() {
         HomePage home = new HomePage(getDriver()).open();
         home.filters().search("<script>alert('XSS')</script>");
@@ -31,9 +36,24 @@ public class SecurityUiTest extends BaseUiTest {
             alertTriggered = false;
         }
         assertThat(alertTriggered).isFalse();
+    }
 
-        // Verify protected route redirects unauthenticated user
+    @Test(groups = {"security", "ui", "negative", "regression"})
+    @Description("TC-SEC-007: Protected route redirects unauthenticated user to login page")
+    public void testProtectedRouteRedirectsUnauthenticatedUser() {
+        // Ensure clean unauthenticated session before accessing protected route
+        getDriver().manage().deleteAllCookies();
+        if (getDriver().getCurrentUrl().startsWith("http")) {
+            ((JavascriptExecutor) getDriver()).executeScript(
+                    "window.localStorage.clear(); window.sessionStorage.clear();"
+            );
+        }
+
         new LoginPage(getDriver()).navigateTo(AppRoutes.ACCOUNT_INVOICES);
+
+        new WebDriverWait(getDriver(), Duration.ofSeconds(10))
+                .until(ExpectedConditions.urlContains(AppRoutes.LOGIN));
+
         assertThat(getDriver().getCurrentUrl()).contains(AppRoutes.LOGIN);
     }
 }
