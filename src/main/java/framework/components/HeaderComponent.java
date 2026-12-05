@@ -106,14 +106,15 @@ public class HeaderComponent extends BasePage {
     }
 
     public boolean isSignInVisible() {
-        return isDisplayed(NAV_SIGN_IN);
+        return waitForDisplayed(NAV_SIGN_IN);
     }
 
     public boolean isUserMenuVisible() {
-        return isDisplayed(NAV_MENU);
+        return waitForDisplayed(NAV_MENU);
     }
 
     public String getLoggedInUserName() {
+        waitForElement(NAV_MENU);
         return getText(NAV_MENU);
     }
 
